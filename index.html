@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💖</text></svg>">
+<title>Chuyện Nhỏ Gửi Bạn</title>
+<style>
+  :root{
+    --bg:#fff7fb;
+    --card:#ffffffdd;
+    --accent:#ff7ab6;
+    --muted:#8b6b7a;
+    --glass: rgba(255,255,255,0.6);
+    --shadow: 0 8px 30px rgba(120,80,110,0.12);
+    --timeline-height:120px;
+    --card-w: 720px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: linear-gradient(180deg,#f0f6ff 0%, #f7faff 50%, #fff 100%);
+    color:#32404b;
+    -webkit-font-smoothing:antialiased;
+    overflow:hidden;
+    position: relative;
+    cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="%237aaaff" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'), auto;
+  }
+
+  body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url('data:image/svg+xml,<svg width="10" height="10" viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg"><circle cx="5" cy="5" r="1" fill="%23d1e8ff" fill-opacity="0.2"/></svg>');
+      background-size: 10px 10px;
+      opacity: 0.3;
+      z-index: -1;
+      pointer-events: none;
+  }
+
+  .bokeh-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: -2;
+  }
+  .bokeh-background .circle {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(122, 170, 255, 0.4) 0%, rgba(122, 170, 255, 0) 70%);
+    animation: floatUp 20s infinite ease-in-out;
+  }
+  @keyframes floatUp {
+    from {
+      transform: translateY(100vh) scale(1);
+      opacity: 0.7;
+    }
+    to {
+      transform: translateY(-10vh) scale(1.2);
+      opacity: 0;
+    }
+  }
+
+  .wrap{
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:18px;
+    padding:20px;
+  }
+
+  header{
+    width:100%;
+    max-width:1200px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+  .logo{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .logo .mark{
+    width:56px;height:56px;border-radius:12px;
+    background:linear-gradient(135deg,#7aaaff,#d1e8ff);
+    display:flex;align-items:center;justify-content:center;
+    color:white;font-weight:700;box-shadow:var(--shadow);
+  }
+  h1{font-size:18px;margin:0}
+  .controls{display:flex;gap:8px;align-items:center}
+
+  .timeline-wrap{
+    width:100%;
+    max-width:1200px;
+    height:var(--timeline-height);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+  }
+  .timeline{
+    width:calc(100% - 160px);
+    height:72px;
+    background:linear-gradient(90deg, rgba(255,255,255,0.4), rgba(255,255,255,0.15));
+    border-radius:40px;
+    display:flex;
+    gap:10px;
+    align-items:center;
+    padding:12px 18px;
+    box-shadow:var(--shadow);
+    overflow-x:auto;
+    scrollbar-width:none;
+    backdrop-filter: blur(4px);
+  }
+  .timeline::-webkit-scrollbar{display:none}
+
+  .timeline .node{
+    min-width:64px;
+    height:48px;
+    background:var(--card);
+    border-radius:12px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    padding:6px;
+    box-shadow: 0 4px 12px rgba(80,40,70,0.06);
+    cursor:pointer;
+    transition: all 0.3s ease;
+  }
+  .node .n{font-weight:700;color:var(--muted);font-size:13px}
+  .node.active{background:linear-gradient(180deg,#7aaaff,#b0d1ff);color:white; transform: scale(1.05);}
+  .node.completed{opacity:0.7;transform:scale(0.98)}
+  .node:hover {
+      transform: translateY(-3px) scale(1.02);
+  }
+
+  .stage{
+    width:100%;
+    max-width:1200px;
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    padding:12px;
+  }
+  .stage-viewport{
+    width:var(--card-w);
+    height:540px;
+    border-radius:18px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.7), rgba(250,252,255,0.45));
+    box-shadow: var(--shadow);
+    position:relative;
+    overflow: hidden;
+  }
+
+  .scenes{
+    position:relative;
+    width:100%;
+    height:100%;
+  }
+  .scene{
+    width:100%;
+    height:100%;
+    padding:28px;
+    position:absolute;
+    top:0; left:0;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 600ms ease-in-out, visibility 600ms ease-in-out;
+    will-change: opacity, visibility;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+  }
+  .scene.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .scene .bg{
+    position:absolute;inset:0;
+    border-radius:18px;
+    pointer-events:none;
+    background:
+      radial-gradient(1200px 400px at 10% 20%, rgba(220, 230, 255, 0.35), transparent 10%),
+      linear-gradient(180deg, rgba(245, 250, 255, 0.7), rgba(250, 252, 255, 0.25));
+    filter: blur(0px);
+  }
+
+  .message-box{
+    margin-top:auto;
+    background:var(--glass);
+    border-radius:14px;
+    padding: 22px;
+    box-shadow: 0 6px 24px rgba(100,50,80,0.06);
+    backdrop-filter: blur(6px);
+    border:1px solid rgba(255,255,255,0.6);
+  }
+  .speaker{font-weight:700;color:#37506b;margin-bottom:6px}
+  .text{
+      font-size:18px;
+      line-height:1.45;
+      min-height: 80px;
+      white-space:pre-wrap
+    }
+  .meta{display:flex;align-items:center;justify-content:space-between;margin-top:8px;color:var(--muted);font-size:13px}
+
+  .actions{display:flex;gap:8px}
+  button.btn{
+    background:#7aaaff;color:white;border:none;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(120, 150, 255, 0.14);
+    transition: all 0.2s ease;
+  }
+  button.btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(120, 150, 255, 0.2);
+  }
+  button.ghost{background:transparent;border:1px solid rgba(70, 100, 120, 0.08);color:var(--muted);font-weight:600}
+  button.small{padding:8px 10px;font-size:14px;border-radius:9px}
+
+  .progress{
+    width:100%;
+    height:8px;
+    background:rgba(0,0,0,0.05);
+    border-radius:999px;
+    margin-top:6px;
+    overflow:hidden;
+  }
+  .progress > i{display:block;height:100%;background:linear-gradient(90deg,#7aaaff,#b0d1ff);width:0%; transition: width 0.5s ease;}
+
+  .petal{
+    position:fixed;
+    top:-60px;
+    width:14px;height:14px;
+    pointer-events:none;
+    transform-origin:center;
+    opacity:0.95;
+    z-index:10;
+    filter: drop-shadow(0 6px 10px rgba(100, 150, 200, 0.09));
+  }
+  .petal svg{display:block}
+  
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  header, .timeline-wrap, .stage, footer {
+      animation: fadeInUp 0.8s ease-out both;
+  }
+  header { animation-delay: 0.1s; }
+  .timeline-wrap { animation-delay: 0.2s; }
+  .stage { animation-delay: 0.3s; }
+  footer { animation-delay: 0.4s; }
+  
+  .text .char {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: charFadeIn 0.5s ease-out forwards;
+  }
+  @keyframes charFadeIn {
+      to {
+          opacity: 1;
+          transform: translateY(0);
+      }
+  }
+
+  @media (max-width:840px){
+    :root{--card-w:92vw}
+    .stage-viewport{ height: auto; aspect-ratio: 4 / 3; }
+    .timeline{width:calc(100% - 120px)}
+  }
+
+  footer{
+    width:100%;
+    max-width:1200px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    color:var(--muted);font-size:13px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <div class="mark">✨</div>
+      <div>
+        <h1>Chuyện Nhỏ Gửi Bạn</h1>
+        <div style="font-size:13px;color:var(--muted)">Dành tặng: những người bạn tuyệt vời — một câu chuyện nhẹ, dễ thương.</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="playMusic" class="btn small">Play nhạc</button>
+      <button id="downloadBtn" class="ghost small">Tải trang (.html)</button>
+    </div>
+  </header>
+
+  <div class="timeline-wrap">
+    <div class="timeline" id="timeline"></div>
+  </div>
+
+  <main class="stage">
+    <div class="stage-viewport">
+      <div class="scenes" id="scenes"></div>
+    </div>
+  </main>
+
+  <footer>
+    <div id="count">1 / 16</div>
+    <div style="flex:1;max-width:720px;margin-left:12px">
+      <div class="progress" aria-hidden="true"><i id="bar"></i></div>
+    </div>
+  </footer>
+
+  <div style="max-width:1200px;margin-top:6px;text-align:center;font-size:12px;color:var(--muted)">
+    🎵 Nhạc nền: “Sunny” — KODOMOi.
+  </div>
+
+</div>
+
+<div class="bokeh-background"></div>
+
+<template id="petal-template">
+  <div class="petal">
+    <svg viewBox="0 0 24 24" width="24" height="24" >
+      <path d="M12 2C14 6 20 7 20 11c0 4-6 10-8 11s-8-7-8-11c0-4 6-5 8-11z" fill="#d1e8ff" />
+    </svg>
+  </div>
+</template>
+
+<script>
+const scenes = [
+  { speaker: "Người kể", text: "Hôm nay là một ngày đẹp trời, và mình nghĩ ngay đến những người tuyệt vời quanh mình.", image: "https://images.unsplash.com/photo-1518602164578-cd0074062767?q=80&w=2070&auto=format&fit=crop" },
+  { speaker: "Bạn", text: "Gửi bạn — người luôn chăm chỉ và nỗ lực mỗi ngày.", image: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?q=80&w=1887&auto=format&fit=crop" },
+  { speaker: "Người kể", text: "Gửi bạn — người luôn quan tâm đến mọi người xung quanh, đôi khi quên cả việc chăm sóc chính mình.", image: "https://images.unsplash.com/photo-1509904838423-837fab69b4a4?q=80&w=2070&auto=format&fit=crop" },
+  { speaker: "", text: "Mình muốn gửi bạn một chút bất ngờ nho nhỏ: một lời động viên, một cái ôm, hay chỉ là một lời chào.", image: "https://images.unsplash.com/photo-1510076857177-7470076d4098?q=80&w=2072&auto=format&fit=crop" },
+  { speaker: "Bạn", text: "Bạn xứng đáng được yêu thương và trân trọng bởi những điều giản dị nhất.", image: "https://images.unsplash.com/photo-1531297484001-80022131f5a1?q=80&w=2020&auto=format&fit=crop" },
+  { speaker: "Người kể", text: "Nếu hôm nay bạn nhận được một nụ cười, hãy xem đó là lời cảm ơn cho sự hiện diện của bạn.", image: "https://images.unsplash.com/photo-1490750967868-88aa4486c946?q=80&w=2070&auto=format&fit=crop" },
+  { speaker: "", text: "Đôi khi, những điều nhỏ bé lại mang đến niềm vui lớn lao và bất ngờ.", image: "https://images.unsplash.com/photo-1457086663246-a4cde7327e5a?q=80&w=1887&auto=format&fit=crop" },
+  { speaker: "Bạn", text: "Mong bạn luôn giữ vững niềm tin, sự lạc quan và không ngừng mơ ước.", image: "https://images.unsplash.com/photo-1541832044813-f12741587d55?q=80&w=1887&auto=format&fit=crop" },
+  { speaker: "Người kể", text: "Một tin nhắn hỏi thăm, một lời chúc ngủ ngon... cũng đủ làm một ngày trở nên ấm áp hơn.", image: "https://images.unsplash.com/photo-1555981425-45a1f288319f?q=80&w=1964&auto=format&fit=crop" },
+  { speaker: "", text: "Hãy luôn dành cho bản thân những phút giây nghỉ ngơi và yêu thương, bạn nhé.", image: "https://images.unsplash.com/photo-160419227850-30464f15a6b7?q=80&w=1887&auto=format&fit=crop" },
+  { speaker: "Bạn", text: "Cảm ơn bạn vì đã là một phần của cuộc sống này, vì đã làm thế giới này tốt đẹp hơn.", image: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=1887&auto=format&fit=crop" },
+  { speaker: "Người kể", text: "Chúc bạn luôn mạnh khỏe, bình an, và có thật nhiều ngày vui vẻ, ý nghĩa.", image: "https://images.unsplash.com/photo-1504593811423-6dd665756598?q=80&w=2070&auto=format&fit=crop" },
+  { speaker: "", text: "Gửi đến bạn, một người tuyệt vời: hãy luôn mỉm cười và giữ vững sự ấm áp trong tim.", image: "https://images.unsplash.com/photo-1588196749597-9455726c2126?q=80&w=1974&auto=format&fit=crop" },
+  { speaker: "Bạn", text: "Chúc bạn một ngày thật vui! Mong bạn sẽ luôn nhận được những điều tốt đẹp nhất.", image: "https://images.unsplash.com/photo-1558961363-fa8fdfc9db3b?q=80&w=1887&auto=format&fit=crop" },
+  { speaker: "Người kể", text: "Hẹn gặp lại bạn trong những khoảnh khắc tuyệt vời khác — nơi chúng ta cùng nhau chia sẻ niềm vui.", image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=2071&auto=format&fit=crop" },
+  { speaker: "", text: "💐 Tặng bạn: một lời chúc chân thành từ tận đáy lòng.", image: "https://images.unsplash.com/photo-1562601579-599dec174238?q=80&w=1887&auto=format&fit=crop" }
+];
+
+const timelineEl = document.getElementById('timeline');
+const scenesEl = document.getElementById('scenes');
+const countEl = document.getElementById('count');
+const barEl = document.getElementById('bar');
+
+let idx = 0;
+const total = scenes.length;
+
+scenes.forEach((s, i) => {
+  const node = document.createElement('div');
+  node.className = 'node' + (i===0?' active':'');
+  node.dataset.index = i;
+  node.innerHTML = `<div class="n">#${i+1}</div><div style="font-size:12px">${s.speaker || '...'}</div>`;
+  node.addEventListener('click', ()=> goTo(i));
+  timelineEl.appendChild(node);
+
+  const sc = document.createElement('div');
+  sc.className = 'scene' + (i===0?' active':'');
+  if (s.image) {
+      sc.style.backgroundImage = `url(${s.image})`;
+  } else {
+      sc.style.backgroundImage = `url('https://images.unsplash.com/photo-1587590858485-9232585403e6?q=80&w=2070&auto=format&fit=crop')`;
+  }
+  sc.innerHTML = `
+    <div class="bg"></div>
+    <div class="message-box">
+      <div class="speaker">${s.speaker || '...'}</div>
+      <div class="text" id="text-${i}"></div>
+      <div class="meta">
+        <div class="actions">
+          <button class="btn small" data-prev>Trước</button>
+          <button class="btn small" data-next>Tiếp</button>
+          <button class="ghost small" data-skip>Bỏ qua tốc độ</button>
+        </div>
+        <div style="text-align:right;color:var(--muted);font-size:13px">Một ngày · Lời chúc gửi đến bạn</div>
+      </div>
+    </div>
+  `;
+  scenesEl.appendChild(sc);
+});
+
+document.querySelectorAll('[data-next]').forEach(btn => btn.addEventListener('click', next));
+document.querySelectorAll('[data-prev]').forEach(btn => btn.addEventListener('click', prev));
+document.querySelectorAll('[data-skip]').forEach(btn => btn.addEventListener('click', () => showFullText(idx)));
+
+document.addEventListener('keydown', (e)=>{
+  if (e.key === 'ArrowRight') next();
+  if (e.key === 'ArrowLeft') prev();
+});
+
+function updateUI(){
+  const nodes = timelineEl.querySelectorAll('.node');
+  nodes.forEach((n, i) => {
+    n.classList.toggle('active', i === idx);
+    n.classList.toggle('completed', i < idx);
+  });
+  
+  const allScenes = scenesEl.querySelectorAll('.scene');
+  allScenes.forEach((sc, i) => {
+    sc.classList.toggle('active', i === idx);
+  });
+
+  countEl.textContent = `${idx + 1} / ${total}`;
+  const pct = Math.round((idx / (total - 1)) * 100);
+  barEl.style.width = pct + '%';
+  typeScene(idx);
+  const activeNode = timelineEl.querySelector('.node.active');
+  if (activeNode) activeNode.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+}
+
+function next(){
+  if (idx < total - 1) { idx++; updateUI(); } else { celebration(); }
+}
+function prev(){
+  if (idx > 0) { idx--; updateUI(); }
+}
+function goTo(i){
+  if (i >= 0 && i < total) { idx = i; updateUI(); }
+}
+
+let typingTimer = null;
+function typeScene(i) {
+  clearTyping();
+  const el = document.getElementById(`text-${i}`);
+  if (!el) return;
+  const str = scenes[i].text || '';
+  el.innerHTML = '';
+  let charIndex = 0;
+  
+  typingTimer = setInterval(() => {
+    if (charIndex < str.length) {
+      const charSpan = document.createElement('span');
+      charSpan.className = 'char';
+      charSpan.textContent = str[charIndex];
+      charSpan.style.animationDelay = `${charIndex * 0.02}s`;
+      el.appendChild(charSpan);
+      charIndex++;
+    } else {
+      clearTyping();
+    }
+  }, 28);
+}
+
+function clearTyping(){
+  if (typingTimer) { clearInterval(typingTimer); typingTimer = null; }
+}
+
+function showFullText(i) {
+  clearTyping();
+  const el = document.getElementById(`text-${i}`);
+  if (el) {
+    el.innerHTML = scenes[i].text.split('').map(char => `<span class="char" style="opacity:1; transform:none;">${char}</span>`).join('');
+  }
+}
+
+function celebration(){
+  for (let a = 0; a < 40; a++) spawnPetal(true);
+  setTimeout(() => alert('Cảm ơn đã xem! Chúc bạn một ngày thật vui 💖'), 600);
+}
+
+updateUI();
+
+const petalTemplate = document.getElementById('petal-template').content;
+function spawnPetal(big = false){
+  const node = petalTemplate.cloneNode(true).children[0];
+  document.body.appendChild(node);
+  const startX = Math.random() * window.innerWidth;
+  node.style.left = startX + 'px';
+  node.style.top = (-10 - Math.random() * 80) + 'px';
+  const dur = 6000 + Math.random() * 6000;
+  const rotate = (Math.random() * 360) | 0;
+  node.animate([
+    { transform: `translateY(0) rotate(${rotate}deg)`, opacity: 0.95 },
+    { transform: `translateY(${window.innerHeight + 120}px) rotate(${rotate + 360}deg)`, opacity: 0.9 }
+  ], { duration: dur, easing: 'linear' });
+  node.animate([
+    { transform: `translateX(0)` },
+    { transform: `translateX(${(Math.random() - 0.5) * 300}px)` }
+  ], { duration: dur, direction: 'alternate', iterations: Infinity, easing: 'ease-in-out' });
+  setTimeout(() => { node.remove(); }, dur + 50);
+}
+setInterval(() => spawnPetal(), 800);
+
+let audio = new Audio('./sunny.mp3');
+audio.loop = true;
+audio.volume = 0;
+const playBtn = document.getElementById('playMusic');
+let audioFadeInterval = null;
+
+function fadeAudio(targetVolume, duration = 1000) {
+    if (audioFadeInterval) clearInterval(audioFadeInterval);
+    
+    const startVolume = audio.volume;
+    const steps = duration / 50;
+    const step = (targetVolume - startVolume) / steps;
+    
+    audioFadeInterval = setInterval(() => {
+        const newVolume = audio.volume + step;
+        if ((step > 0 && newVolume >= targetVolume) || (step < 0 && newVolume <= targetVolume)) {
+            audio.volume = targetVolume;
+            if (targetVolume === 0) audio.pause();
+            clearInterval(audioFadeInterval);
+        } else {
+            audio.volume = newVolume;
+        }
+    }, 50);
+}
+
+playBtn.addEventListener('click', async () => {
+    try {
+        if (audio.paused || audio.volume === 0) {
+            audio.volume = 0;
+            await audio.play();
+            fadeAudio(0.5);
+            playBtn.textContent = 'Pause nhạc';
+        } else {
+            fadeAudio(0);
+            playBtn.textContent = 'Play nhạc';
+        }
+    } catch (err) {
+        console.warn("Audio play failed, starting fallback synth.", err);
+        if (!window.ambientAudio) {
+            startAmbient(); 
+            playBtn.textContent = 'Pause nhạc';
+        } else {
+             stopAmbient();
+             playBtn.textContent = 'Play nhạc';
+        }
+    }
+});
+
+let audioCtx, osc, gainNode;
+function startAmbient(){
+  if(audioCtx) return;
+  window.ambientAudio = true;
+  audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  osc = audioCtx.createOscillator();
+  gainNode = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+  osc.frequency.linearRampToValueAtTime(440, audioCtx.currentTime + 10);
+  gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+  gainNode.gain.linearRampToValueAtTime(0.015, audioCtx.currentTime + 2);
+  osc.connect(gainNode);
+  gainNode.connect(audioCtx.destination);
+  osc.start();
+}
+function stopAmbient(){
+  if(gainNode) {
+      gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 1);
+      setTimeout(() => {
+          if (osc) { osc.stop(); osc.disconnect(); osc=null; }
+          if (gainNode) { gainNode.disconnect(); gainNode=null; }
+          if (audioCtx) { audioCtx.close(); audioCtx=null; }
+          window.ambientAudio = false;
+      }, 1000);
+  }
+}
+
+document.getElementById('downloadBtn').addEventListener('click', ()=>{
+  const content = '<!doctype html>\n' + document.documentElement.outerHTML;
+  const blob = new Blob([content], {type:'text/html;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'chuyen-nho-gui-ban.html';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+});
+
+function createBokeh() {
+  const bokehContainer = document.querySelector('.bokeh-background');
+  if (!bokehContainer) return;
+  const circle = document.createElement('div');
+  circle.classList.add('circle');
+
+  const size = Math.random() * 150 + 50;
+  circle.style.width = `${size}px`;
+  circle.style.height = `${size}px`;
+  circle.style.left = `${Math.random() * 100}%`;
+  
+  const duration = Math.random() * 10 + 15;
+  const delay = Math.random() * 10;
+  circle.style.animationDuration = `${duration}s`;
+  circle.style.animationDelay = `${delay}s`;
+
+  bokehContainer.appendChild(circle);
+
+  setTimeout(() => {
+    circle.remove();
+  }, (duration + delay) * 1000);
+}
+
+for(let i = 0; i < 10; i++) {
+    createBokeh();
+}
+setInterval(createBokeh, 1500);
+
+</script>
+</body>
+</html>
